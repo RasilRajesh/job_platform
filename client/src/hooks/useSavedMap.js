@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { checkSavedJob, removeSavedJob, saveJob } from '../services/api';
+import { checkSavedJob, getSavedJobs, removeSavedJob, saveJob } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -11,27 +11,42 @@ export const useSavedMap = (jobs) => {
     useEffect(() => {
         let isMounted = true;
         const load = async () => {
-            if (!isAuthenticated || user?.role !== 'jobseeker' || !jobs?.length) {
+            if (!isAuthenticated || user?.role !== 'jobseeker') {
                 return;
             }
 
             try {
-                const entries = await Promise.all(
-                    jobs.map(async (job) => {
-                        try {
-                            const data = await checkSavedJob(job._id);
-                            return [job._id, Boolean(data.saved)];
-                        } catch {
-                            return [job._id, false];
-                        }
-                    })
-                );
-
-                if (isMounted) {
-                    setSavedMap(Object.fromEntries(entries));
+                // Fetch all saved jobs for current user in one request
+                const res = await getSavedJobs();
+                if (isMounted && res?.savedJobs) {
+                    const map = {};
+                    res.savedJobs.forEach((item) => {
+                        const jId = item.job?._id || item.job;
+                        if (jId) map[jId] = true;
+                    });
+                    setSavedMap(map);
                 }
             } catch {
-                // Ignore silent load errors
+                // Fallback to checking individually if jobs list was provided
+                if (jobs?.length) {
+                    try {
+                        const entries = await Promise.all(
+                            jobs.map(async (job) => {
+                                try {
+                                    const data = await checkSavedJob(job._id);
+                                    return [job._id, Boolean(data.saved)];
+                                } catch {
+                                    return [job._id, false];
+                                }
+                            })
+                        );
+                        if (isMounted) {
+                            setSavedMap(Object.fromEntries(entries));
+                        }
+                    } catch {
+                        // Ignore silent load errors
+                    }
+                }
             }
         };
 
@@ -39,7 +54,9 @@ export const useSavedMap = (jobs) => {
         return () => {
             isMounted = false;
         };
-    }, [jobs, isAuthenticated, user?.role]);
+    }, [isAuthenticated, user?.role, jobs]);
+
+    const isSaved = (jobId) => Boolean(savedMap[jobId]);
 
     const toggleSave = async (jobId) => {
         if (!isAuthenticated) {
@@ -77,6 +94,7 @@ export const useSavedMap = (jobs) => {
 
     return {
         savedMap,
+        isSaved,
         toggleSave,
         canSave: isAuthenticated && user?.role === 'jobseeker'
     };

@@ -6,6 +6,7 @@ const recruiterOnly = require('../middleware/recruiterMiddleware.js');
 const {
     getMyProfile,
     updateMyProfile,
+    saveOnboardingStep,
     addEducation,
     updateEducation,
     deleteEducation,
@@ -21,6 +22,7 @@ const {
 // Own profile — any authenticated user
 router.get('/me', authmiddleware, getMyProfile);
 router.put('/me', authmiddleware, updateMyProfile);
+router.post('/me/onboarding-step', authmiddleware, jobseekerOnly, saveOnboardingStep);
 
 // Job-seeker-only profile sections
 router.get('/me/completion', authmiddleware, jobseekerOnly, getProfileCompletion);

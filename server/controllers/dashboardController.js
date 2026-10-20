@@ -61,6 +61,7 @@ const getRecruiterDashboard = async (req, res) => {
         const userId = req.user._id;
 
         const totalJobs = await Job.countDocuments({ recruiter: userId });
+        const activeJobs = await Job.countDocuments({ recruiter: userId, status: 'active' });
 
         // Find all jobs posted by this recruiter, then count applications for those jobs only
         const recruiterJobs = await Job.find({ recruiter: userId }).select('_id');
@@ -117,6 +118,7 @@ const getRecruiterDashboard = async (req, res) => {
             },
             statistics: {
                 totalJobs,
+                activeJobs,
                 totalApplications,
                 applied,
                 shortlisted,

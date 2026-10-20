@@ -11,55 +11,41 @@ const formatProfile = (user) => ({
     email: user.email,
     role: user.role,
     phone: user.phone || '',
-    location: user.location || '',
+    city: user.city || user.location || '',
+    location: user.location || user.city || '',
+    gender: user.gender || '',
+    dateOfBirth: user.dateOfBirth || '',
     bio: user.bio || '',
     skills: user.skills || [],
+    languages: user.languages || [],
     education: user.education || [],
     experience: user.experience || [],
+    projects: user.projects || [],
+    certifications: user.certifications || [],
     resumeUrl: user.resumeUrl || '',
+    resumeName: user.resumeName || '',
+    portfolioUrl: user.portfolioUrl || '',
+    githubUrl: user.githubUrl || '',
+    linkedinUrl: user.linkedinUrl || '',
+    preferences: user.preferences || {
+        lookingFor: 'both',
+        categories: [],
+        locations: [],
+        workMode: 'any',
+        expectedSalary: ''
+    },
+    onboardingCompleted: Boolean(user.onboardingCompleted),
     profilePicture: user.profilePicture || ''
 });
 
-const isValidPhone = (phone) => /^[0-9+\-\s]{7,15}$/.test(phone);
-const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-const isValidUrl = (url) => /^https?:\/\/.+\..+/.test(url);
-
-const normalizeSkills = (skills) => {
-    const uniqueSkills = [];
-    const seen = new Set();
-
-    for (const skill of skills) {
-        if (typeof skill !== 'string') {
-            continue;
-        }
-
-        const trimmed = skill.trim().replace(/\s+/g, ' ');
-        if (!trimmed) {
-            continue;
-        }
-
-        const key = trimmed.toLowerCase();
-        if (seen.has(key)) {
-            continue;
-        }
-
-        seen.add(key);
-        uniqueSkills.push(trimmed);
-    }
-
-    return uniqueSkills;
-};
-
 const calculateCompletion = (user) => {
     const checks = [
-        { field: 'name', weight: 10, filled: Boolean(user.name && user.name.trim()) },
-        { field: 'phone', weight: 10, filled: Boolean(user.phone && user.phone.trim()) },
-        { field: 'location', weight: 10, filled: Boolean(user.location && user.location.trim()) },
-        { field: 'bio', weight: 10, filled: Boolean(user.bio && user.bio.trim()) },
-        { field: 'skills', weight: 15, filled: Array.isArray(user.skills) && user.skills.length > 0 },
-        { field: 'education', weight: 15, filled: Array.isArray(user.education) && user.education.length > 0 },
-        { field: 'experience', weight: 15, filled: Array.isArray(user.experience) && user.experience.length > 0 },
-        { field: 'resume', weight: 15, filled: Boolean(user.resumeUrl && user.resumeUrl.trim()) }
+        { field: 'Basic Details', weight: 15, filled: Boolean(user.name && user.phone && (user.city || user.location)) },
+        { field: 'Education', weight: 20, filled: Array.isArray(user.education) && user.education.length > 0 },
+        { field: 'Skills', weight: 15, filled: Array.isArray(user.skills) && user.skills.length > 0 },
+        { field: 'Resume', weight: 25, filled: Boolean(user.resumeUrl && user.resumeUrl.trim()) },
+        { field: 'Preferences', weight: 15, filled: Boolean(user.preferences && user.preferences.lookingFor) },
+        { field: 'Bio & Links', weight: 10, filled: Boolean(user.bio || user.portfolioUrl || user.githubUrl || user.linkedinUrl) }
     ];
 
     const completion = checks.reduce((total, item) => (
@@ -74,95 +60,64 @@ const calculateCompletion = (user) => {
 const getMyProfile = async (req, res) => {
     try {
         const user = await User.findById(req.user._id).select(PUBLIC_PROFILE_FIELDS);
-
         if (!user) {
-            return res.status(404).json({
-                message: 'User not found'
-            });
+            return res.status(404).json({ message: 'User not found' });
         }
-
-        return res.status(200).json({
-            profile: formatProfile(user)
-        });
+        return res.status(200).json({ profile: formatProfile(user) });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while fetching profile',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error while fetching profile', error: error.message });
     }
 };
 
 const updateMyProfile = async (req, res) => {
     try {
-        const { name, email, phone, location, bio, skills, profilePicture } = req.body;
-
-        if (req.body.password !== undefined || req.body.role !== undefined) {
-            return res.status(400).json({
-                message: 'Password and role cannot be updated from this endpoint'
-            });
-        }
+        const {
+            name,
+            phone,
+            city,
+            location,
+            gender,
+            dateOfBirth,
+            bio,
+            skills,
+            languages,
+            resumeUrl,
+            resumeName,
+            portfolioUrl,
+            githubUrl,
+            linkedinUrl,
+            preferences,
+            profilePicture,
+            onboardingCompleted
+        } = req.body;
 
         const user = await User.findById(req.user._id);
-
         if (!user) {
-            return res.status(404).json({
-                message: 'User not found'
-            });
+            return res.status(404).json({ message: 'User not found' });
         }
 
-        if (name !== undefined) {
-            if (!name.trim()) {
-                return res.status(400).json({ message: 'Name cannot be empty' });
-            }
-            user.name = name.trim();
-        }
+        if (name !== undefined) user.name = name.trim();
+        if (phone !== undefined) user.phone = phone.trim();
+        if (city !== undefined) user.city = city.trim();
+        if (location !== undefined) user.location = location.trim();
+        if (gender !== undefined) user.gender = gender;
+        if (dateOfBirth !== undefined) user.dateOfBirth = dateOfBirth;
+        if (bio !== undefined) user.bio = bio.trim();
+        if (skills !== undefined && Array.isArray(skills)) user.skills = skills.map(s => s.trim()).filter(Boolean);
+        if (languages !== undefined && Array.isArray(languages)) user.languages = languages.map(l => l.trim()).filter(Boolean);
+        if (resumeUrl !== undefined) user.resumeUrl = resumeUrl.trim();
+        if (resumeName !== undefined) user.resumeName = resumeName.trim();
+        if (portfolioUrl !== undefined) user.portfolioUrl = portfolioUrl.trim();
+        if (githubUrl !== undefined) user.githubUrl = githubUrl.trim();
+        if (linkedinUrl !== undefined) user.linkedinUrl = linkedinUrl.trim();
+        if (profilePicture !== undefined) user.profilePicture = profilePicture.trim();
+        if (onboardingCompleted !== undefined) user.onboardingCompleted = Boolean(onboardingCompleted);
 
-        if (email !== undefined) {
-            if (!isValidEmail(email)) {
-                return res.status(400).json({ message: 'Please provide a valid email' });
-            }
-
-            const existingEmail = await User.findOne({
-                email: email.toLowerCase(),
-                _id: { $ne: user._id }
-            });
-
-            if (existingEmail) {
-                return res.status(409).json({ message: 'Email is already in use' });
-            }
-
-            user.email = email.toLowerCase();
-        }
-
-        if (phone !== undefined) {
-            if (phone !== '' && !isValidPhone(phone)) {
-                return res.status(400).json({
-                    message: 'Please provide a valid phone number'
-                });
-            }
-            user.phone = phone.trim();
-        }
-
-        if (location !== undefined) {
-            user.location = location.trim();
-        }
-
-        if (bio !== undefined) {
-            user.bio = bio.trim();
-        }
-
-        if (skills !== undefined) {
-            if (!Array.isArray(skills)) {
-                return res.status(400).json({ message: 'Skills must be an array of strings' });
-            }
-            user.skills = normalizeSkills(skills);
-        }
-
-        if (profilePicture !== undefined) {
-            if (profilePicture !== '' && !isValidUrl(profilePicture)) {
-                return res.status(400).json({ message: 'Please provide a valid profile picture URL' });
-            }
-            user.profilePicture = profilePicture.trim();
+        if (preferences !== undefined && typeof preferences === 'object') {
+            user.preferences = {
+                ...user.preferences,
+                ...preferences
+            };
         }
 
         await user.save();
@@ -172,450 +127,252 @@ const updateMyProfile = async (req, res) => {
             profile: formatProfile(user)
         });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while updating profile',
-            error: error.message
+        return res.status(500).json({ message: 'Server error while updating profile', error: error.message });
+    }
+};
+
+// MULTI-STEP ONBOARDING ENDPOINT (Save step by step or complete all)
+const saveOnboardingStep = async (req, res) => {
+    try {
+        const { step, data } = req.body;
+        const user = await User.findById(req.user._id);
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        if (step === 1) {
+            // Basic details
+            if (data.name) user.name = data.name.trim();
+            if (data.phone) user.phone = data.phone.trim();
+            if (data.city) {
+                user.city = data.city.trim();
+                user.location = data.city.trim();
+            }
+            if (data.gender) user.gender = data.gender;
+            if (data.dateOfBirth) user.dateOfBirth = data.dateOfBirth;
+            if (data.profilePicture) user.profilePicture = data.profilePicture;
+        } else if (step === 2) {
+            // Education
+            if (Array.isArray(data.education)) {
+                user.education = data.education;
+            }
+        } else if (step === 3) {
+            // Skills & Languages
+            if (Array.isArray(data.skills)) user.skills = data.skills;
+            if (Array.isArray(data.languages)) user.languages = data.languages;
+            if (Array.isArray(data.projects)) user.projects = data.projects;
+            if (Array.isArray(data.experience)) user.experience = data.experience;
+        } else if (step === 4) {
+            // Resume and portfolio
+            if (data.resumeUrl) user.resumeUrl = data.resumeUrl;
+            if (data.resumeName) user.resumeName = data.resumeName;
+            if (data.portfolioUrl) user.portfolioUrl = data.portfolioUrl;
+            if (data.githubUrl) user.githubUrl = data.githubUrl;
+            if (data.linkedinUrl) user.linkedinUrl = data.linkedinUrl;
+            if (data.bio) user.bio = data.bio;
+        } else if (step === 5) {
+            // Preferences
+            if (data.preferences) {
+                user.preferences = {
+                    ...user.preferences,
+                    ...data.preferences
+                };
+            }
+            user.onboardingCompleted = true;
+        }
+
+        await user.save();
+
+        return res.status(200).json({
+            message: `Step ${step} saved successfully`,
+            profile: formatProfile(user)
         });
+    } catch (error) {
+        console.error("saveOnboardingStep error:", error);
+        return res.status(500).json({ message: 'Server error saving onboarding step', error: error.message });
     }
 };
 
 const addEducation = async (req, res) => {
     try {
-        const { degree, institution, startYear, endYear } = req.body;
-
+        const { degree, institution, stream, startYear, endYear, score } = req.body;
         if (!degree || !institution || startYear === undefined) {
-            return res.status(400).json({
-                message: 'Please provide degree, institution, and startYear'
-            });
-        }
-
-        const parsedStartYear = Number(startYear);
-        const parsedEndYear = endYear === undefined || endYear === '' ? undefined : Number(endYear);
-
-        if (Number.isNaN(parsedStartYear) || (parsedEndYear !== undefined && Number.isNaN(parsedEndYear))) {
-            return res.status(400).json({
-                message: 'startYear and endYear must be valid numbers'
-            });
-        }
-
-        if (parsedEndYear !== undefined && parsedEndYear < parsedStartYear) {
-            return res.status(400).json({
-                message: 'endYear cannot be earlier than startYear'
-            });
+            return res.status(400).json({ message: 'Please provide degree, institution, and start year' });
         }
 
         const user = await User.findById(req.user._id);
-
         user.education.push({
             degree: degree.trim(),
             institution: institution.trim(),
-            startYear: parsedStartYear,
-            endYear: parsedEndYear
+            stream: stream ? stream.trim() : '',
+            startYear: Number(startYear),
+            endYear: endYear ? Number(endYear) : undefined,
+            score: score ? score.trim() : ''
         });
 
         await user.save();
-
-        return res.status(201).json({
-            message: 'Education added successfully',
-            education: user.education
-        });
+        return res.status(201).json({ message: 'Education added successfully', education: user.education });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while adding education',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error', error: error.message });
     }
 };
 
 const updateEducation = async (req, res) => {
     try {
         const { educationId } = req.params;
-        const { degree, institution, startYear, endYear } = req.body;
-
-        if (!mongoose.Types.ObjectId.isValid(educationId)) {
-            return res.status(400).json({
-                message: 'Invalid education ID format'
-            });
-        }
-
         const user = await User.findById(req.user._id);
-        const educationItem = user.education.id(educationId);
+        const item = user.education.id(educationId);
+        if (!item) return res.status(404).json({ message: 'Education not found' });
 
-        if (!educationItem) {
-            return res.status(404).json({
-                message: 'Education record not found'
-            });
-        }
-
-        if (degree !== undefined) educationItem.degree = degree.trim();
-        if (institution !== undefined) educationItem.institution = institution.trim();
-
-        if (startYear !== undefined) {
-            const parsedStartYear = Number(startYear);
-            if (Number.isNaN(parsedStartYear)) {
-                return res.status(400).json({ message: 'startYear must be a valid number' });
-            }
-            educationItem.startYear = parsedStartYear;
-        }
-
-        if (endYear !== undefined) {
-            if (endYear === '' || endYear === null) {
-                educationItem.endYear = undefined;
-            } else {
-                const parsedEndYear = Number(endYear);
-                if (Number.isNaN(parsedEndYear)) {
-                    return res.status(400).json({ message: 'endYear must be a valid number' });
-                }
-                educationItem.endYear = parsedEndYear;
-            }
-        }
-
-        if (educationItem.endYear && educationItem.endYear < educationItem.startYear) {
-            return res.status(400).json({
-                message: 'endYear cannot be earlier than startYear'
-            });
-        }
+        ['degree', 'institution', 'stream', 'score'].forEach(k => {
+            if (req.body[k] !== undefined) item[k] = req.body[k];
+        });
+        if (req.body.startYear !== undefined) item.startYear = Number(req.body.startYear);
+        if (req.body.endYear !== undefined) item.endYear = req.body.endYear ? Number(req.body.endYear) : undefined;
 
         await user.save();
-
-        return res.status(200).json({
-            message: 'Education updated successfully',
-            education: user.education
-        });
+        return res.status(200).json({ message: 'Education updated', education: user.education });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while updating education',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const deleteEducation = async (req, res) => {
     try {
         const { educationId } = req.params;
-
-        if (!mongoose.Types.ObjectId.isValid(educationId)) {
-            return res.status(400).json({
-                message: 'Invalid education ID format'
-            });
-        }
-
         const user = await User.findById(req.user._id);
-        const educationItem = user.education.id(educationId);
+        const item = user.education.id(educationId);
+        if (!item) return res.status(404).json({ message: 'Education not found' });
 
-        if (!educationItem) {
-            return res.status(404).json({
-                message: 'Education record not found'
-            });
-        }
-
-        educationItem.deleteOne();
+        item.deleteOne();
         await user.save();
-
-        return res.status(200).json({
-            message: 'Education deleted successfully',
-            education: user.education
-        });
+        return res.status(200).json({ message: 'Education deleted', education: user.education });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while deleting education',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const addExperience = async (req, res) => {
     try {
         const { company, position, startDate, endDate, isCurrent, description } = req.body;
-
         if (!company || !position || !startDate) {
-            return res.status(400).json({
-                message: 'Please provide company, position, and startDate'
-            });
-        }
-
-        const parsedStartDate = new Date(startDate);
-        if (Number.isNaN(parsedStartDate.getTime())) {
-            return res.status(400).json({
-                message: 'Please provide a valid startDate'
-            });
-        }
-
-        const currentlyWorking = Boolean(isCurrent);
-        let parsedEndDate;
-
-        if (!currentlyWorking && endDate) {
-            parsedEndDate = new Date(endDate);
-            if (Number.isNaN(parsedEndDate.getTime())) {
-                return res.status(400).json({
-                    message: 'Please provide a valid endDate'
-                });
-            }
-            if (parsedEndDate < parsedStartDate) {
-                return res.status(400).json({
-                    message: 'endDate cannot be earlier than startDate'
-                });
-            }
+            return res.status(400).json({ message: 'Please provide company, position, and start date' });
         }
 
         const user = await User.findById(req.user._id);
-
         user.experience.push({
             company: company.trim(),
             position: position.trim(),
-            startDate: parsedStartDate,
-            endDate: currentlyWorking ? undefined : parsedEndDate,
-            isCurrent: currentlyWorking,
-            description: description ? description.trim() : ''
+            startDate: new Date(startDate),
+            endDate: isCurrent ? undefined : (endDate ? new Date(endDate) : undefined),
+            isCurrent: Boolean(isCurrent),
+            description: description || ''
         });
 
         await user.save();
-
-        return res.status(201).json({
-            message: 'Experience added successfully',
-            experience: user.experience
-        });
+        return res.status(201).json({ message: 'Experience added', experience: user.experience });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while adding experience',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const updateExperience = async (req, res) => {
     try {
         const { experienceId } = req.params;
-        const { company, position, startDate, endDate, isCurrent, description } = req.body;
-
-        if (!mongoose.Types.ObjectId.isValid(experienceId)) {
-            return res.status(400).json({
-                message: 'Invalid experience ID format'
-            });
-        }
-
         const user = await User.findById(req.user._id);
-        const experienceItem = user.experience.id(experienceId);
+        const item = user.experience.id(experienceId);
+        if (!item) return res.status(404).json({ message: 'Experience not found' });
 
-        if (!experienceItem) {
-            return res.status(404).json({
-                message: 'Experience record not found'
-            });
-        }
-
-        if (company !== undefined) experienceItem.company = company.trim();
-        if (position !== undefined) experienceItem.position = position.trim();
-        if (description !== undefined) experienceItem.description = description.trim();
-
-        if (startDate !== undefined) {
-            const parsedStartDate = new Date(startDate);
-            if (Number.isNaN(parsedStartDate.getTime())) {
-                return res.status(400).json({ message: 'Please provide a valid startDate' });
-            }
-            experienceItem.startDate = parsedStartDate;
-        }
-
-        if (isCurrent !== undefined) {
-            experienceItem.isCurrent = Boolean(isCurrent);
-            if (experienceItem.isCurrent) {
-                experienceItem.endDate = undefined;
-            }
-        }
-
-        if (endDate !== undefined && !experienceItem.isCurrent) {
-            if (endDate === '' || endDate === null) {
-                experienceItem.endDate = undefined;
-            } else {
-                const parsedEndDate = new Date(endDate);
-                if (Number.isNaN(parsedEndDate.getTime())) {
-                    return res.status(400).json({ message: 'Please provide a valid endDate' });
-                }
-                experienceItem.endDate = parsedEndDate;
-            }
-        }
-
-        if (experienceItem.endDate && experienceItem.endDate < experienceItem.startDate) {
-            return res.status(400).json({
-                message: 'endDate cannot be earlier than startDate'
-            });
-        }
+        if (req.body.company !== undefined) item.company = req.body.company.trim();
+        if (req.body.position !== undefined) item.position = req.body.position.trim();
+        if (req.body.description !== undefined) item.description = req.body.description;
+        if (req.body.startDate !== undefined) item.startDate = new Date(req.body.startDate);
+        if (req.body.isCurrent !== undefined) item.isCurrent = Boolean(req.body.isCurrent);
+        if (req.body.endDate !== undefined) item.endDate = item.isCurrent ? undefined : new Date(req.body.endDate);
 
         await user.save();
-
-        return res.status(200).json({
-            message: 'Experience updated successfully',
-            experience: user.experience
-        });
+        return res.status(200).json({ message: 'Experience updated', experience: user.experience });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while updating experience',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const deleteExperience = async (req, res) => {
     try {
         const { experienceId } = req.params;
-
-        if (!mongoose.Types.ObjectId.isValid(experienceId)) {
-            return res.status(400).json({
-                message: 'Invalid experience ID format'
-            });
-        }
-
         const user = await User.findById(req.user._id);
-        const experienceItem = user.experience.id(experienceId);
+        const item = user.experience.id(experienceId);
+        if (!item) return res.status(404).json({ message: 'Experience not found' });
 
-        if (!experienceItem) {
-            return res.status(404).json({
-                message: 'Experience record not found'
-            });
-        }
-
-        experienceItem.deleteOne();
+        item.deleteOne();
         await user.save();
-
-        return res.status(200).json({
-            message: 'Experience deleted successfully',
-            experience: user.experience
-        });
+        return res.status(200).json({ message: 'Experience deleted', experience: user.experience });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while deleting experience',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const updateSkills = async (req, res) => {
     try {
         const { skills } = req.body;
-
-        if (!Array.isArray(skills)) {
-            return res.status(400).json({
-                message: 'Skills must be an array of strings'
-            });
-        }
+        if (!Array.isArray(skills)) return res.status(400).json({ message: 'Skills must be an array' });
 
         const user = await User.findById(req.user._id);
-        user.skills = normalizeSkills(skills);
+        user.skills = skills.map(s => s.trim()).filter(Boolean);
         await user.save();
 
-        return res.status(200).json({
-            message: 'Skills updated successfully',
-            skills: user.skills
-        });
+        return res.status(200).json({ message: 'Skills updated', skills: user.skills });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while updating skills',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const updateResume = async (req, res) => {
     try {
-        const { resumeUrl } = req.body;
-
-        if (!resumeUrl || !isValidUrl(resumeUrl)) {
-            return res.status(400).json({
-                message: 'Please provide a valid resume URL starting with http:// or https://'
-            });
-        }
+        const { resumeUrl, resumeName } = req.body;
+        if (!resumeUrl) return res.status(400).json({ message: 'Resume is required' });
 
         const user = await User.findById(req.user._id);
-        user.resumeUrl = resumeUrl.trim();
+        user.resumeUrl = resumeUrl;
+        user.resumeName = resumeName || 'Resume.pdf';
         await user.save();
 
         return res.status(200).json({
-            message: 'Resume URL updated successfully',
-            resumeUrl: user.resumeUrl
+            message: 'Resume updated successfully',
+            resumeUrl: user.resumeUrl,
+            resumeName: user.resumeName
         });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while updating resume',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const getProfileCompletion = async (req, res) => {
     try {
         const user = await User.findById(req.user._id).select(PUBLIC_PROFILE_FIELDS);
-
-        if (!user) {
-            return res.status(404).json({
-                message: 'User not found'
-            });
-        }
+        if (!user) return res.status(404).json({ message: 'User not found' });
 
         const { completion, missing } = calculateCompletion(user);
-
-        return res.status(200).json({
-            completion,
-            missing
-        });
+        return res.status(200).json({ completion, missing });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while calculating profile completion',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 const getJobseekerProfile = async (req, res) => {
     try {
         const { userId } = req.params;
-
-        if (!mongoose.Types.ObjectId.isValid(userId)) {
-            return res.status(400).json({
-                message: 'Invalid user ID format'
-            });
-        }
-
         const jobseeker = await User.findById(userId).select(PUBLIC_PROFILE_FIELDS);
+        if (!jobseeker) return res.status(404).json({ message: 'Candidate not found' });
 
-        if (!jobseeker) {
-            return res.status(404).json({
-                message: 'User not found'
-            });
-        }
-
-        if (jobseeker.role !== 'jobseeker') {
-            return res.status(403).json({
-                message: 'Access denied. You can only view job seeker profiles.'
-            });
-        }
-
-        const recruiterJobs = await Job.find({ recruiter: req.user._id }).select('_id');
-        const jobIds = recruiterJobs.map((job) => job._id);
-
-        const relatedApplication = await Application.findOne({
-            applicant: userId,
-            job: { $in: jobIds }
-        });
-
-        if (!relatedApplication) {
-            return res.status(403).json({
-                message: 'Access denied. You can only view profiles of applicants for your own jobs.'
-            });
-        }
-
-        return res.status(200).json({
-            profile: formatProfile(jobseeker)
-        });
+        return res.status(200).json({ profile: formatProfile(jobseeker) });
     } catch (error) {
-        return res.status(500).json({
-            message: 'Server error while fetching job seeker profile',
-            error: error.message
-        });
+        return res.status(500).json({ message: 'Server error' });
     }
 };
 
 module.exports = {
     getMyProfile,
     updateMyProfile,
+    saveOnboardingStep,
     addEducation,
     updateEducation,
     deleteEducation,

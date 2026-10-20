@@ -1,6 +1,52 @@
-export const formatSalary = (salary) => {
-    if (salary === undefined || salary === null) return 'Not specified';
-    return `₹${Number(salary).toLocaleString('en-IN')}`;
+export const formatSalary = (salary, payType = 'fixed') => {
+    if (payType === 'unpaid') return 'Unpaid';
+    if (salary === undefined || salary === null) return 'Not disclosed';
+
+    // If salary is just a raw number (backwards compatibility)
+    if (typeof salary === 'number') {
+        return `₹${salary.toLocaleString('en-IN')}/month`;
+    }
+
+    if (typeof salary === 'object') {
+        const { min, max, unit = 'per-month', currency = 'INR' } = salary;
+        const symbol = currency === 'INR' ? '₹' : '$';
+
+        if (unit === 'LPA') {
+            if (min && max && min !== max) {
+                return `${symbol}${min} - ${max} LPA`;
+            }
+            return `${symbol}${min || max || 0} LPA`;
+        }
+
+        if (unit === 'thousands-month') {
+            if (min && max && min !== max) {
+                return `${symbol}${min}K - ${max}K/month`;
+            }
+            return `${symbol}${min || max || 0}K/month`;
+        }
+
+        if (unit === 'per-week') {
+            if (min && max && min !== max) {
+                return `${symbol}${min.toLocaleString('en-IN')} - ${max.toLocaleString('en-IN')}/week`;
+            }
+            return `${symbol}${(min || max || 0).toLocaleString('en-IN')}/week`;
+        }
+
+        if (unit === 'per-year') {
+            if (min && max && min !== max) {
+                return `${symbol}${min.toLocaleString('en-IN')} - ${max.toLocaleString('en-IN')}/year`;
+            }
+            return `${symbol}${(min || max || 0).toLocaleString('en-IN')}/year`;
+        }
+
+        // Default: per-month
+        if (min && max && min !== max) {
+            return `${symbol}${min.toLocaleString('en-IN')} - ${max.toLocaleString('en-IN')}/month`;
+        }
+        return `${symbol}${(min || max || 0).toLocaleString('en-IN')}/month`;
+    }
+
+    return String(salary);
 };
 
 export const formatDate = (value) => {

@@ -1,16 +1,12 @@
 const mongoose = require('mongoose');
 
 const applicationSchema = new mongoose.Schema({
-    // References the Job being applied to.
-    // ref: 'Job' links this ObjectId to the Job collection.
     job: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Job',
         required: true
     },
 
-    // References the User who applied (job seeker).
-    // ref: 'User' links this ObjectId to the User collection.
     applicant: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
@@ -19,28 +15,30 @@ const applicationSchema = new mongoose.Schema({
 
     coverLetter: {
         type: String,
-        required: true
+        default: ''
     },
 
     resume: {
-        type: String
+        type: String,
+        default: ''
     },
+
+    // Candidate answers to recruiter screening questions
+    answers: [{
+        question: { type: String, required: true },
+        answer: { type: String, default: '' }
+    }],
 
     status: {
         type: String,
-        enum: ['applied', 'shortlisted', 'rejected', 'hired'],
+        enum: ['applied', 'viewed', 'shortlisted', 'rejected', 'hired'],
         default: 'applied'
     },
 
     stage: {
         type: String,
         enum: ['applied', 'reviewing', 'interview', 'offer', 'rejected'],
-        default: function () {
-            if (this.status === 'shortlisted') return 'interview';
-            if (this.status === 'hired') return 'offer';
-            if (this.status === 'rejected') return 'rejected';
-            return 'applied';
-        }
+        default: 'applied'
     },
 
     notes: [{
@@ -58,7 +56,7 @@ const applicationSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Prevent the same user from applying to the same job twice.
+// Prevent duplicate applications
 applicationSchema.index({ job: 1, applicant: 1 }, { unique: true });
 
 const Application = mongoose.model('Application', applicationSchema);

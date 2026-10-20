@@ -4,6 +4,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import StudentOnboarding from './pages/StudentOnboarding';
+import Internships from './pages/Internships';
 import Jobs from './pages/Jobs';
 import JobDetails from './pages/JobDetails';
 import ApplyJob from './pages/ApplyJob';
@@ -12,9 +16,10 @@ import MyApplications from './pages/MyApplications';
 import JobseekerDashboard from './pages/JobseekerDashboard';
 import RecruiterDashboard from './pages/RecruiterDashboard';
 import Profile from './pages/Profile';
+import CompanyProfile from './pages/CompanyProfile';
+import CompanyPublic from './pages/CompanyPublic';
 import MyJobs from './pages/MyJobs';
 import CreateJob from './pages/CreateJob';
-import EditJob from './pages/EditJob';
 import Applicants from './pages/Applicants';
 import NotFound from './pages/NotFound';
 import { useAuth } from './context/AuthContext';
@@ -38,8 +43,24 @@ function App() {
                         ? <Navigate to={user?.role === 'recruiter' ? '/dashboard/recruiter' : '/dashboard/jobseeker'} replace />
                         : <Register />}
                 />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+
+                {/* Browse & Public Listing Pages */}
+                <Route path="/internships" element={<Internships />} />
                 <Route path="/jobs" element={<Jobs />} />
                 <Route path="/jobs/:id" element={<JobDetails />} />
+                <Route path="/companies/:id" element={<CompanyPublic />} />
+
+                {/* Student Protected Routes */}
+                <Route
+                    path="/onboarding/student"
+                    element={(
+                        <ProtectedRoute role="jobseeker">
+                            <StudentOnboarding />
+                        </ProtectedRoute>
+                    )}
+                />
                 <Route
                     path="/jobs/:id/apply"
                     element={(
@@ -72,6 +93,18 @@ function App() {
                         </ProtectedRoute>
                     )}
                 />
+
+                {/* Shared Profile */}
+                <Route
+                    path="/profile"
+                    element={(
+                        <ProtectedRoute>
+                            <Profile />
+                        </ProtectedRoute>
+                    )}
+                />
+
+                {/* Recruiter Protected Routes */}
                 <Route
                     path="/dashboard/recruiter"
                     element={(
@@ -81,10 +114,10 @@ function App() {
                     )}
                 />
                 <Route
-                    path="/profile"
+                    path="/company/profile"
                     element={(
-                        <ProtectedRoute>
-                            <Profile />
+                        <ProtectedRoute role="recruiter">
+                            <CompanyProfile />
                         </ProtectedRoute>
                     )}
                 />
@@ -100,7 +133,7 @@ function App() {
                     path="/create-job"
                     element={(
                         <ProtectedRoute role="recruiter">
-                            <CreateJob />
+                            <CreateJob mode="create" />
                         </ProtectedRoute>
                     )}
                 />
@@ -108,7 +141,15 @@ function App() {
                     path="/edit-job/:id"
                     element={(
                         <ProtectedRoute role="recruiter">
-                            <EditJob />
+                            <CreateJob mode="edit" />
+                        </ProtectedRoute>
+                    )}
+                />
+                <Route
+                    path="/applicants"
+                    element={(
+                        <ProtectedRoute role="recruiter">
+                            <Applicants />
                         </ProtectedRoute>
                     )}
                 />
@@ -120,6 +161,7 @@ function App() {
                         </ProtectedRoute>
                     )}
                 />
+
                 <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>

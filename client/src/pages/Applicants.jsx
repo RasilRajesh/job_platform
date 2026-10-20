@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import {
     getJobApplications,
+    getAllRecruiterApplicants,
     getJobById,
     updateApplicationStage,
     addApplicationNote,
@@ -37,20 +38,32 @@ function Applicants() {
     const [searchTerm, setSearchTerm] = useState('');
     const [sortBy, setSortBy] = useState('match'); // 'match' or 'date'
 
+    const [allJobs, setAllJobs] = useState([]);
+    const [selectedJobFilter, setSelectedJobFilter] = useState(jobId || 'all');
+    const [statusFilter, setStatusFilter] = useState('all');
     const selectedApplicantId = searchParams.get('applicant');
 
     const loadData = async () => {
         setLoading(true);
         setError('');
         try {
-            const [jobRes, appsRes] = await Promise.all([
-                getJobById(jobId),
-                getJobApplications(jobId)
-            ]);
-            setJob(jobRes.job);
-            setApplications(appsRes.applications || []);
+            if (jobId) {
+                const [jobRes, appsRes] = await Promise.all([
+                    getJobById(jobId),
+                    getJobApplications(jobId)
+                ]);
+                setJob(jobRes.job);
+                setApplications(appsRes.applications || []);
+            } else {
+                const res = await getAllRecruiterApplicants({
+                    jobId: selectedJobFilter !== 'all' ? selectedJobFilter : undefined,
+                    status: statusFilter !== 'all' ? statusFilter : undefined
+                });
+                setApplications(res.applications || []);
+                setAllJobs(res.jobs || []);
+            }
         } catch (err) {
-            setError(err.message);
+            setError(err.message || 'Failed to load applicants');
         } finally {
             setLoading(false);
         }
@@ -58,7 +71,7 @@ function Applicants() {
 
     useEffect(() => {
         loadData();
-    }, [jobId]);
+    }, [jobId, selectedJobFilter, statusFilter]);
 
     const handleViewToggle = (mode) => {
         setViewMode(mode);

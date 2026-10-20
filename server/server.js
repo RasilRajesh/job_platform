@@ -11,10 +11,12 @@ const applicationRoutes = require('./routes/applicationRoutes.js');
 const dashboardRoutes = require('./routes/dashboardRoutes.js');
 const savedJobRoutes = require('./routes/savedJobRoutes.js');
 const profileRoutes = require('./routes/profileRoutes.js');
+const companyRoutes = require('./routes/companyRoutes.js');
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cors({
     origin: process.env.CLIENT_URL || 'http://localhost:5173'
 }));
@@ -28,6 +30,7 @@ app.use('/api/applications', applicationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/saved-jobs', savedJobRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/company', companyRoutes);
 app.get('/', (req, res) => {
     res.send("Server is running successfully");
 });

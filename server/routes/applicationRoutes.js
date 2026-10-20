@@ -7,6 +7,7 @@ const {
     applyForJob,
     getMyApplications,
     getApplicationsForJob,
+    getAllRecruiterApplicants,
     updateApplicationStatus,
     updateApplicationStage,
     addApplicationNote,
@@ -20,6 +21,7 @@ router.get('/my-applications', authmiddleware, jobseekerOnly, getMyApplications)
 router.post('/:jobId', authmiddleware, jobseekerOnly, applyForJob);
 
 // Recruiter routes
+router.get('/recruiter/all', authmiddleware, recruiterOnly, getAllRecruiterApplicants);
 router.get('/job/:jobId', authmiddleware, recruiterOnly, getApplicationsForJob);
 router.put('/:id/status', authmiddleware, recruiterOnly, updateApplicationStatus);
 router.patch('/:id/stage', authmiddleware, recruiterOnly, updateApplicationStage);
