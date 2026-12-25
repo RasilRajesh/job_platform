@@ -352,14 +352,14 @@ export default function Profile() {
                             value={socialForm.githubUrl}
                             onChange={(e) => setSocialForm({ ...socialForm, githubUrl: e.target.value })}
                             placeholder="https://github.com/username"
-                            icon={Github}
+                            icon={Globe}
                         />
                         <Input
                             label="LinkedIn Profile URL"
                             value={socialForm.linkedinUrl}
                             onChange={(e) => setSocialForm({ ...socialForm, linkedinUrl: e.target.value })}
                             placeholder="https://linkedin.com/in/username"
-                            icon={Linkedin}
+                            icon={Globe}
                         />
                     </div>
 
