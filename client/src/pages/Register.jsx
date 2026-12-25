@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import PasswordInput from '../components/ui/PasswordInput';
+import Logo from '../components/Logo';
 import { UserPlus, User, Building2, Check, X, Mail, Phone, Briefcase } from 'lucide-react';
 
 export default function Register() {
@@ -99,12 +100,15 @@ export default function Register() {
     return (
         <div className="container auth-page" style={{ minHeight: '90vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 16px' }}>
             <div className="auth-card" style={{ maxWidth: '520px', width: '100%', background: 'var(--surface)', padding: '36px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)', border: '1px solid var(--border)' }}>
+                <div className="auth-header">
+                    <Logo />
+                </div>
                 <div style={{ textAlign: 'center', marginBottom: '24px' }}>
                     <h1 style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text)', marginBottom: '8px' }}>
                         Create your account
                     </h1>
                     <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
-                        Join over 100,000+ students and top employers across India.
+                        Create a candidate or employer account to get started.
                     </p>
                 </div>
 
@@ -173,7 +177,7 @@ export default function Register() {
                         gap: '10px',
                         fontSize: '14px',
                         fontWeight: 600,
-                        color: '#374151',
+                        color: 'var(--text-secondary)',
                         cursor: 'pointer',
                         transition: 'background 0.2s ease',
                         marginBottom: '18px'
@@ -316,7 +320,7 @@ export default function Register() {
                     </Button>
 
                     <p style={{ color: 'var(--text-muted)', fontSize: '12px', textAlign: 'center', marginTop: '14px', lineHeight: 1.4 }}>
-                        By signing up, you agree to HireHub's{' '}
+                        By signing up, you agree to NEXORA's{' '}
                         <span style={{ color: 'var(--primary)', cursor: 'pointer' }}>Terms of Service</span> and{' '}
                         <span style={{ color: 'var(--primary)', cursor: 'pointer' }}>Privacy Policy</span>.
                     </p>

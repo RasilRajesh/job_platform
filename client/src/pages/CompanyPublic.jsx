@@ -63,7 +63,7 @@ export default function CompanyPublic() {
                 <div
                     style={{
                         height: '180px',
-                        background: company.banner ? `url(${company.banner}) center/cover no-repeat` : 'linear-gradient(135deg, #008BDC 0%, #005a92 100%)',
+                        background: company.banner ? `url(${company.banner}) center/cover no-repeat` : 'var(--navy)',
                         position: 'relative'
                     }}
                 />

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, Users, UserCheck, CheckCircle2, PlusCircle, ArrowRight, Eye } from 'lucide-react';
+import { Briefcase, Users, UserCheck, CheckCircle2, PlusCircle, ArrowRight, Eye, LayoutDashboard, Building2, User } from 'lucide-react';
 import { getRecruiterDashboard } from '../services/api';
 import MetricCard from '../components/dashboard/MetricCard';
+import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { BentoTileSkeleton } from '../components/ui/Skeleton';
 import StatusBadge from '../components/StatusBadge';
 import ErrorMessage from '../components/ErrorMessage';
@@ -37,20 +38,31 @@ function RecruiterDashboard() {
     const shortlistedPct = totalApps > 0 ? Math.round(((stats.shortlisted || 0) / totalApps) * 100) : 0;
     const hiredPct = totalApps > 0 ? Math.round(((stats.hired || 0) / totalApps) * 100) : 0;
 
+    const sidebarLinks = [
+        { to: '/dashboard/recruiter', label: 'Overview', icon: LayoutDashboard, end: true },
+        { to: '/my-jobs', label: 'My Listings', icon: Briefcase },
+        { to: '/applicants', label: 'Applicants', icon: Users },
+        { to: '/create-job', label: 'Post a Job', icon: PlusCircle },
+        { to: '/company/profile', label: 'Company Profile', icon: Building2 },
+        { to: '/profile', label: 'Account', icon: User }
+    ];
+
     return (
-        <div className="container section">
+        <div className="dash-layout">
+            <DashboardSidebar title="Recruiter" links={sidebarLinks} />
+            <div className="dash-main">
             {/* Header */}
-            <div style={{ marginBottom: 28, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+            <div className="dash-page-head">
                 <div>
-                    <h1 style={{ fontSize: 28, marginBottom: 4 }}>
-                        Recruitment Command Center
+                    <h1>
+                        Recruitment Dashboard
                     </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 15 }}>
-                        Overview of your talent pipeline, active listings, and candidate applications.
+                    <p>
+                        Overview of your job listings, talent pipeline and candidate applications.
                     </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
-                    <Link to="/create-job" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <Link to="/create-job" className="btn btn-primary">
                         <PlusCircle size={16} />
                         <span>Post New Position</span>
                     </Link>
@@ -84,7 +96,7 @@ function RecruiterDashboard() {
                             trendPercent={24}
                             trendDirection="up"
                             icon={Users}
-                            color="#38bdf8"
+                            color="var(--primary)"
                         />
                         <MetricCard
                             label="In Interview Stage"
@@ -92,7 +104,7 @@ function RecruiterDashboard() {
                             trendPercent={15}
                             trendDirection="up"
                             icon={UserCheck}
-                            color="#8b5cf6"
+                            color="var(--warning)"
                         />
                         <MetricCard
                             label="Hired Candidates"
@@ -123,7 +135,7 @@ function RecruiterDashboard() {
                                     <span>{stats.applied || 0} ({appliedPct}%)</span>
                                 </div>
                                 <div style={{ height: 6, background: 'var(--border)', borderRadius: 'var(--radius-pill)', overflow: 'hidden' }}>
-                                    <div style={{ height: '100%', width: `${appliedPct}%`, background: '#3b82f6', borderRadius: 'var(--radius-pill)' }} />
+                                    <div style={{ height: '100%', width: `${appliedPct}%`, background: 'var(--primary)', borderRadius: 'var(--radius-pill)' }} />
                                 </div>
                             </div>
 
@@ -133,7 +145,7 @@ function RecruiterDashboard() {
                                     <span>{stats.shortlisted || 0} ({shortlistedPct}%)</span>
                                 </div>
                                 <div style={{ height: 6, background: 'var(--border)', borderRadius: 'var(--radius-pill)', overflow: 'hidden' }}>
-                                    <div style={{ height: '100%', width: `${shortlistedPct}%`, background: '#8b5cf6', borderRadius: 'var(--radius-pill)' }} />
+                                    <div style={{ height: '100%', width: `${shortlistedPct}%`, background: 'var(--warning)', borderRadius: 'var(--radius-pill)' }} />
                                 </div>
                             </div>
 
@@ -174,7 +186,7 @@ function RecruiterDashboard() {
                             <span>Create New Job</span>
                         </Link>
                         <Link to="/my-jobs" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start', gap: 8 }}>
-                            <Briefcase size={15} style={{ color: '#8b5cf6' }} />
+                            <Briefcase size={15} style={{ color: 'var(--primary)' }} />
                             <span>All Posted Jobs</span>
                         </Link>
                     </div>
@@ -268,6 +280,7 @@ function RecruiterDashboard() {
                         ))}
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     );

@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import PasswordInput from '../components/ui/PasswordInput';
+import Logo from '../components/Logo';
 import { LogIn, Mail } from 'lucide-react';
 
 export default function Login() {
@@ -54,6 +55,9 @@ export default function Login() {
     return (
         <div className="container auth-page" style={{ minHeight: '85vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 16px' }}>
             <div className="auth-card" style={{ maxWidth: '440px', width: '100%', background: 'var(--surface)', padding: '36px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)', border: '1px solid var(--border)' }}>
+                <div className="auth-header">
+                    <Logo />
+                </div>
                 <div style={{ textAlign: 'center', marginBottom: '24px' }}>
                     <h1 style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text)', marginBottom: '8px' }}>
                         Welcome back
@@ -79,7 +83,7 @@ export default function Login() {
                         gap: '10px',
                         fontSize: '14px',
                         fontWeight: 600,
-                        color: '#374151',
+                        color: 'var(--text-secondary)',
                         cursor: 'pointer',
                         transition: 'background 0.2s ease',
                         marginBottom: '20px'

@@ -1,12 +1,11 @@
 import React from 'react';
 
 const GRADIENTS = [
-    'linear-gradient(135deg, #4f46e5, #06b6d4)',
-    'linear-gradient(135deg, #8b5cf6, #ec4899)',
-    'linear-gradient(135deg, #10b981, #3b82f6)',
-    'linear-gradient(135deg, #f59e0b, #ef4444)',
-    'linear-gradient(135deg, #6366f1, #d946ef)',
-    'linear-gradient(135deg, #0ea5e9, #10b981)'
+    'linear-gradient(135deg, #171717, #404040)',
+    'linear-gradient(135deg, #262626, #525252)',
+    'linear-gradient(135deg, #404040, #737373)',
+    'linear-gradient(135deg, #0f172a, #334155)',
+    'linear-gradient(135deg, #3f3f46, #71717a)'
 ];
 
 function getGradientIndex(str = '') {

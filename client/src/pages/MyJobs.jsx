@@ -158,7 +158,7 @@ export default function MyJobs() {
                                                     borderRadius: 'var(--radius-pill)',
                                                     background: job.status === 'active' ? 'var(--success-soft)' : 'var(--bg-subtle)',
                                                     color: job.status === 'active' ? 'var(--success)' : 'var(--text-muted)',
-                                                    border: `1px solid ${job.status === 'active' ? 'rgba(16,185,129,0.3)' : 'var(--border)'}`,
+                                                    border: `1px solid ${job.status === 'active' ? 'rgba(22,163,74,0.3)' : 'var(--border)'}`,
                                                     textTransform: 'capitalize'
                                                 }}
                                             >

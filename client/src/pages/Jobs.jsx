@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getJobs } from '../services/api';
 import JobCard from '../components/JobCard';
@@ -6,7 +6,8 @@ import JobFilterSidebar from '../components/JobFilterSidebar';
 import { JobCardSkeleton } from '../components/ui/Skeleton';
 import EmptyState from '../components/EmptyState';
 import { useSavedMap } from '../hooks/useSavedMap';
-import { ChevronLeft, ChevronRight, Briefcase, SlidersHorizontal } from 'lucide-react';
+import { useDebounce } from '../hooks/useDebounce';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 
 const SORT_OPTIONS = [
     { value: 'latest', label: 'Latest / Newest' },
@@ -29,11 +30,15 @@ export default function Jobs({ defaultType = '' }) {
             remote: searchParams.get('remote') || '',
             employmentType: searchParams.get('employmentType') || '',
             duration: searchParams.get('duration') || '',
+            minSalary: searchParams.get('minSalary') || '',
             sort: searchParams.get('sort') || 'latest',
             type: typeFromUrl,
             page: parseInt(searchParams.get('page') || '1', 10)
         };
     });
+
+    const [searchInput, setSearchInput] = useState(filters.search || '');
+    const debouncedSearch = useDebounce(searchInput, 350);
 
     const [jobs, setJobs] = useState([]);
     const [pagination, setPagination] = useState(null);
@@ -67,11 +72,13 @@ export default function Jobs({ defaultType = '' }) {
             remote: '',
             employmentType: '',
             duration: '',
+            minSalary: '',
             sort: 'latest',
             type: defaultType,
             page: 1
         };
         setFilters(resetFilters);
+        setSearchInput('');
         setSearchParams(defaultType ? { type: defaultType } : {});
     };
 
@@ -96,28 +103,45 @@ export default function Jobs({ defaultType = '' }) {
         loadJobs();
     }, [JSON.stringify(filters), defaultType]);
 
+    // Keep the search input in sync if the URL changes externally
+    useEffect(() => {
+        setSearchInput(filters.search || '');
+    }, [filters.search]);
+
+    // Push debounced search to the filters
+    useEffect(() => {
+        if (debouncedSearch !== (filters.search || '')) {
+            handleFilterChange('search', debouncedSearch);
+        }
+    }, [debouncedSearch]);
+
     const goToPage = (page) => {
         handleFilterChange('page', page);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    const submitSearch = (e) => {
+        e.preventDefault();
+        const next = searchInput.trim();
+        if (next !== (filters.search || '')) {
+            handleFilterChange('search', next);
+        }
+    };
+
     return (
-        <div className="container" style={{ maxWidth: '1200px', margin: '30px auto', padding: '0 16px' }}>
+        <div className="jobs-page">
             {/* Page Header */}
-            <div style={{ marginBottom: '24px' }}>
-                <h1 style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text)', marginBottom: '6px' }}>
-                    {isInternshipPage ? 'Browse Internships' : 'Explore Jobs & Opportunities'}
-                </h1>
-                <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
+            <div className="jobs-page-head">
+                <h1>{isInternshipPage ? 'Browse Internships' : 'Explore Jobs & Opportunities'}</h1>
+                <p>
                     {isInternshipPage
-                        ? 'Apply to top verified paid internships with stipend, certificates, and pre-placement job offers.'
-                        : 'Discover full-time roles, contracts, and hybrid opportunities across verified companies.'}
+                        ? 'Apply to verified paid internships with stipend, certificates and pre-placement offers.'
+                        : 'Discover full-time roles, contracts and hybrid opportunities across verified companies.'}
                 </p>
             </div>
 
-            {/* 2-Column Layout */}
-            <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '28px', alignItems: 'flex-start' }} className="jobs-layout-grid">
-                {/* Left Sidebar */}
+            {/* Two-column layout */}
+            <div className="jobs-layout-grid">
                 <JobFilterSidebar
                     filters={filters}
                     onFilterChange={handleFilterChange}
@@ -125,63 +149,53 @@ export default function Jobs({ defaultType = '' }) {
                     isInternshipPage={isInternshipPage}
                 />
 
-                {/* Right Results Column */}
-                <div>
-                    {/* Top Results Bar: Count + Sort */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            background: 'var(--surface)',
-                            border: '1px solid var(--border)',
-                            borderRadius: 'var(--radius-sm)',
-                            padding: '12px 18px',
-                            marginBottom: '20px'
-                        }}
-                    >
-                        <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                <div style={{ minWidth: 0 }}>
+                    {/* Search */}
+                    <form className="jobs-search-bar" onSubmit={submitSearch} role="search">
+                        <Search size={18} />
+                        <input
+                            type="text"
+                            value={searchInput}
+                            onChange={(e) => setSearchInput(e.target.value)}
+                            placeholder="Search by role, skill or company"
+                            aria-label="Search jobs"
+                        />
+                        <button type="submit" className="btn btn-primary btn-sm">Search</button>
+                    </form>
+
+                    {/* Results count + sort */}
+                    <div className="jobs-results-bar">
+                        <span className="jobs-results-count">
                             {loading
                                 ? 'Finding matching opportunities...'
-                                : `${pagination?.totalJobs || jobs.length} total ${isInternshipPage ? 'internships' : 'openings'} found`}
+                                : `${pagination?.totalJobs ?? jobs.length} ${isInternshipPage ? 'internships' : 'openings'} found`}
                         </span>
 
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Sort by:</span>
+                        <div className="jobs-sort">
+                            <label htmlFor="jobs-sort-select">Sort by</label>
                             <select
+                                id="jobs-sort-select"
                                 value={filters.sort || 'latest'}
                                 onChange={(e) => handleFilterChange('sort', e.target.value)}
-                                style={{
-                                    border: '1px solid var(--border)',
-                                    borderRadius: 'var(--radius-sm)',
-                                    padding: '6px 10px',
-                                    fontSize: '13px',
-                                    color: 'var(--text)',
-                                    background: 'var(--surface)',
-                                    cursor: 'pointer',
-                                    outline: 'none'
-                                }}
                             >
                                 {SORT_OPTIONS.map((opt) => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {opt.label}
-                                    </option>
+                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
                                 ))}
                             </select>
                         </div>
                     </div>
 
-                    {/* Listings Grid */}
+                    {/* Listings */}
                     {loading ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div className="jobs-list">
                             {Array.from({ length: 4 }).map((_, i) => (
                                 <JobCardSkeleton key={i} />
                             ))}
                         </div>
                     ) : error ? (
-                        <div style={{ padding: '24px', background: 'var(--danger-soft)', color: 'var(--danger)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
+                        <div className="jobs-error">
                             <p>{error}</p>
-                            <button onClick={loadJobs} className="btn btn-secondary btn-sm" style={{ marginTop: '12px' }}>
+                            <button onClick={loadJobs} className="btn btn-secondary btn-sm" style={{ marginTop: 12 }}>
                                 Retry
                             </button>
                         </div>
@@ -196,7 +210,7 @@ export default function Jobs({ defaultType = '' }) {
                             }
                         />
                     ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div className="jobs-list">
                             {jobs.map((job) => (
                                 <JobCard
                                     key={job._id}
@@ -210,31 +224,27 @@ export default function Jobs({ defaultType = '' }) {
 
                     {/* Pagination */}
                     {pagination && pagination.totalPages > 1 && (
-                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', marginTop: '36px' }}>
+                        <div className="jobs-pagination">
                             <button
                                 type="button"
-                                className="btn btn-ghost btn-sm"
+                                className="btn btn-secondary btn-sm"
                                 disabled={!pagination.hasPreviousPage}
                                 onClick={() => goToPage(pagination.currentPage - 1)}
-                                style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                             >
-                                <ChevronLeft size={16} />
-                                <span>Previous</span>
+                                <ChevronLeft size={16} /> Previous
                             </button>
 
-                            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>
+                            <span className="jobs-pagination-info">
                                 Page {pagination.currentPage} of {pagination.totalPages}
                             </span>
 
                             <button
                                 type="button"
-                                className="btn btn-ghost btn-sm"
+                                className="btn btn-secondary btn-sm"
                                 disabled={!pagination.hasNextPage}
                                 onClick={() => goToPage(pagination.currentPage + 1)}
-                                style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                             >
-                                <span>Next</span>
-                                <ChevronRight size={16} />
+                                Next <ChevronRight size={16} />
                             </button>
                         </div>
                     )}

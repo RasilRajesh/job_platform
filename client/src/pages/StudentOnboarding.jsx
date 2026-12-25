@@ -9,7 +9,7 @@ import Input from '../components/ui/Input';
 import Select from '../components/ui/Select';
 import {
     User, GraduationCap, Wrench, FileText, Compass,
-    Plus, Trash2, UploadCloud, CheckCircle2, ArrowRight
+    Plus, Trash2, UploadCloud, CheckCircle2, ArrowRight, AlertTriangle
 } from 'lucide-react';
 
 const ONBOARDING_STEPS = [
@@ -223,7 +223,7 @@ export default function StudentOnboarding() {
                 setCurrentStep(currentStep + 1);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                success('Profile setup complete! Welcome to HireHub.');
+                success('Profile setup complete! Welcome to NEXORA.');
                 navigate('/dashboard/jobseeker');
             }
         } catch (err) {
@@ -611,7 +611,7 @@ export default function StudentOnboarding() {
                             <div>
                                 <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Resume & Portfolio Links</h2>
                                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                                    A resume is required to apply for internships & jobs on HireHub.
+                                    A resume is required to apply for internships & jobs on NEXORA.
                                 </p>
                             </div>
                         </div>
@@ -689,8 +689,9 @@ export default function StudentOnboarding() {
                                 </div>
                             </div>
                         ) : (
-                            <div style={{ padding: '10px 14px', background: 'var(--warning-soft)', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(245, 158, 11, 0.3)', marginBottom: '24px', fontSize: '13px', color: '#92400e' }}>
-                                ⚠️ Note: A student cannot apply to any job or internship without an active resume.
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: 'var(--warning-soft)', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(180, 83, 9, 0.25)', marginBottom: '24px', fontSize: '13px', color: '#b45309' }}>
+                                <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                                <span>Note: A student cannot apply to any job or internship without an active resume.</span>
                             </div>
                         )}
 

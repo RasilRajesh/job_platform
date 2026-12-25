@@ -2,11 +2,11 @@ import React from 'react';
 import ApplicantCard from './ApplicantCard';
 
 const COLUMNS = [
-    { id: 'applied', label: 'Applied', color: '#3b82f6' },
-    { id: 'reviewing', label: 'Reviewing', color: '#f59e0b' },
-    { id: 'interview', label: 'Interview', color: '#8b5cf6' },
-    { id: 'offer', label: 'Offer Made', color: '#10b981' },
-    { id: 'rejected', label: 'Rejected', color: '#f43f5e' }
+    { id: 'applied', label: 'Applied', color: '#171717' },
+    { id: 'reviewing', label: 'Reviewing', color: '#b45309' },
+    { id: 'interview', label: 'Interview', color: '#525252' },
+    { id: 'offer', label: 'Offer Made', color: '#15803d' },
+    { id: 'rejected', label: 'Rejected', color: '#dc2626' }
 ];
 
 export default function KanbanBoard({ applications = [], jobSkills = [], onSelectApplicant, onMoveStage }) {

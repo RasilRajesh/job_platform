@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, MapPin, SlidersHorizontal, RotateCcw, Check, Sparkles } from 'lucide-react';
+import { MapPin, SlidersHorizontal, RotateCcw } from 'lucide-react';
 
 const CATEGORIES = [
     'All Categories',
@@ -23,9 +23,17 @@ const DURATIONS = [
 
 const WORK_MODES = [
     { value: '', label: 'All Modes' },
-    { value: 'remote', label: 'Work from home' },
-    { value: 'on-site', label: 'On-site (In-office)' },
-    { value: 'hybrid', label: 'Hybrid' }
+    { value: 'remote', label: 'Remote' },
+    { value: 'hybrid', label: 'Hybrid' },
+    { value: 'on-site', label: 'On-site' }
+];
+
+const SALARY_OPTIONS = [
+    { value: '', label: 'Any salary' },
+    { value: '5', label: '5+' },
+    { value: '10', label: '10+' },
+    { value: '25', label: '25+' },
+    { value: '50', label: '50+' }
 ];
 
 export default function JobFilterSidebar({
@@ -35,117 +43,32 @@ export default function JobFilterSidebar({
     isInternshipPage = false
 }) {
     return (
-        <aside
-            style={{
-                background: 'var(--surface)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-md)',
-                padding: '24px 20px',
-                boxShadow: 'var(--shadow-sm)',
-                height: 'fit-content'
-            }}
-        >
-            {/* Header: Title + Reset */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid var(--border)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '16px', fontWeight: 700, color: 'var(--text)' }}>
-                    <SlidersHorizontal size={18} color="var(--primary)" />
-                    <span>Filters</span>
-                </div>
-                <button
-                    type="button"
-                    onClick={onReset}
-                    style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--primary)',
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                    }}
-                >
-                    <RotateCcw size={13} />
-                    <span>Clear all</span>
+        <aside className="filter-card" aria-label="Job filters">
+            <div className="filter-card-head">
+                <span className="filter-card-title">
+                    <SlidersHorizontal size={17} />
+                    Filters
+                </span>
+                <button type="button" className="filter-reset" onClick={onReset}>
+                    <RotateCcw size={13} /> Clear all
                 </button>
             </div>
 
-            {/* Work From Home Toggle */}
-            <div
-                style={{
-                    background: 'var(--primary-soft)',
-                    padding: '12px 14px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--primary-border)',
-                    marginBottom: '20px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    cursor: 'pointer'
-                }}
-                onClick={() => onFilterChange('remote', filters.remote === 'true' ? '' : 'true')}
-            >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Sparkles size={16} color="var(--primary)" />
-                    <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--primary)' }}>
-                        Work from home
-                    </span>
-                </div>
+            <label className="filter-check">
+                <span>Work from home only</span>
                 <input
                     type="checkbox"
                     checked={filters.remote === 'true'}
-                    onChange={() => {}}
-                    style={{ accentColor: 'var(--primary)', width: '16px', height: '16px', cursor: 'pointer' }}
+                    onChange={() => onFilterChange('remote', filters.remote === 'true' ? '' : 'true')}
                 />
-            </div>
+            </label>
 
-            {/* Keyword / Profile Search */}
-            <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Keyword / Skill
-                </label>
-                <div style={{ position: 'relative' }}>
-                    <Search size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-                    <input
-                        type="text"
-                        value={filters.search || ''}
-                        onChange={(e) => onFilterChange('search', e.target.value)}
-                        placeholder="e.g. React, Python, Marketing"
-                        style={{
-                            width: '100%',
-                            height: '38px',
-                            paddingLeft: '34px',
-                            paddingRight: '10px',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border)',
-                            background: 'var(--surface)',
-                            fontSize: '13px',
-                            outline: 'none'
-                        }}
-                    />
-                </div>
-            </div>
-
-            {/* Category Dropdown */}
-            <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Category
-                </label>
+            <div className="filter-group">
+                <label htmlFor="filter-category">Job category</label>
                 <select
+                    id="filter-category"
                     value={filters.category || ''}
-                    onChange={(e) => onFilterChange('category', e.target.value === 'All Categories' ? '' : e.target.value)}
-                    style={{
-                        width: '100%',
-                        height: '38px',
-                        padding: '0 10px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface)',
-                        fontSize: '13px',
-                        outline: 'none',
-                        cursor: 'pointer'
-                    }}
+                    onChange={(e) => onFilterChange('category', e.target.value)}
                 >
                     {CATEGORIES.map((cat) => (
                         <option key={cat} value={cat === 'All Categories' ? '' : cat}>
@@ -155,81 +78,56 @@ export default function JobFilterSidebar({
                 </select>
             </div>
 
-            {/* Location Input */}
-            <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Location
-                </label>
-                <div style={{ position: 'relative' }}>
-                    <MapPin size={15} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <div className="filter-group">
+                <label htmlFor="filter-location">Location</label>
+                <div className="filter-field-icon">
+                    <MapPin size={15} />
                     <input
+                        id="filter-location"
                         type="text"
                         value={filters.location || ''}
                         onChange={(e) => onFilterChange('location', e.target.value)}
                         placeholder="e.g. Bangalore, Mumbai"
-                        style={{
-                            width: '100%',
-                            height: '38px',
-                            paddingLeft: '34px',
-                            paddingRight: '10px',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border)',
-                            background: 'var(--surface)',
-                            fontSize: '13px',
-                            outline: 'none'
-                        }}
                     />
                 </div>
             </div>
 
-            {/* Work Mode */}
-            <div style={{ marginBottom: '18px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Work Mode
-                </label>
+            <div className="filter-group">
+                <label htmlFor="filter-work-mode">Work mode</label>
                 <select
+                    id="filter-work-mode"
                     value={filters.workMode || ''}
                     onChange={(e) => onFilterChange('workMode', e.target.value)}
-                    style={{
-                        width: '100%',
-                        height: '38px',
-                        padding: '0 10px',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface)',
-                        fontSize: '13px',
-                        outline: 'none',
-                        cursor: 'pointer'
-                    }}
                 >
                     {WORK_MODES.map((mode) => (
-                        <option key={mode.value} value={mode.value}>
-                            {mode.label}
-                        </option>
+                        <option key={mode.value} value={mode.value}>{mode.label}</option>
                     ))}
                 </select>
             </div>
 
-            {/* Duration (if Internship) */}
-            {isInternshipPage && (
-                <div style={{ marginBottom: '18px' }}>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                        Max Duration
-                    </label>
+            {!isInternshipPage && (
+                <div className="filter-group">
+                    <label htmlFor="filter-employment">Employment type</label>
                     <select
+                        id="filter-employment"
+                        value={filters.employmentType || ''}
+                        onChange={(e) => onFilterChange('employmentType', e.target.value)}
+                    >
+                        <option value="">All types</option>
+                        <option value="full-time">Full-time</option>
+                        <option value="part-time">Part-time</option>
+                        <option value="contract">Contract</option>
+                    </select>
+                </div>
+            )}
+
+            {isInternshipPage && (
+                <div className="filter-group">
+                    <label htmlFor="filter-duration">Max duration</label>
+                    <select
+                        id="filter-duration"
                         value={filters.duration || ''}
-                        onChange={(e) => onFilterChange('duration', e.target.value === 'Any duration' ? '' : e.target.value)}
-                        style={{
-                            width: '100%',
-                            height: '38px',
-                            padding: '0 10px',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border)',
-                            background: 'var(--surface)',
-                            fontSize: '13px',
-                            outline: 'none',
-                            cursor: 'pointer'
-                        }}
+                        onChange={(e) => onFilterChange('duration', e.target.value)}
                     >
                         {DURATIONS.map((dur) => (
                             <option key={dur} value={dur === 'Any duration' ? '' : dur}>
@@ -240,31 +138,17 @@ export default function JobFilterSidebar({
                 </div>
             )}
 
-            {/* Employment Type (if Jobs page) */}
             {!isInternshipPage && (
-                <div style={{ marginBottom: '18px' }}>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                        Job Type
-                    </label>
+                <div className="filter-group" style={{ marginBottom: 0 }}>
+                    <label htmlFor="filter-salary">Salary</label>
                     <select
-                        value={filters.employmentType || ''}
-                        onChange={(e) => onFilterChange('employmentType', e.target.value)}
-                        style={{
-                            width: '100%',
-                            height: '38px',
-                            padding: '0 10px',
-                            borderRadius: 'var(--radius-sm)',
-                            border: '1px solid var(--border)',
-                            background: 'var(--surface)',
-                            fontSize: '13px',
-                            outline: 'none',
-                            cursor: 'pointer'
-                        }}
+                        id="filter-salary"
+                        value={filters.minSalary || ''}
+                        onChange={(e) => onFilterChange('minSalary', e.target.value)}
                     >
-                        <option value="">All Types</option>
-                        <option value="full-time">Full-time</option>
-                        <option value="part-time">Part-time</option>
-                        <option value="contract">Contract</option>
+                        {SALARY_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
                     </select>
                 </div>
             )}

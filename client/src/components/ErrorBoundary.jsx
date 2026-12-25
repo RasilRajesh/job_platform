@@ -28,9 +28,9 @@ export class ErrorBoundary extends React.Component {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        background: '#f8fafc',
+                        background: '#fafaf9',
                         padding: '24px',
-                        fontFamily: "'Inter', sans-serif"
+                        fontFamily: "'Inter', system-ui, sans-serif"
                     }}
                 >
                     <div
@@ -39,7 +39,7 @@ export class ErrorBoundary extends React.Component {
                             width: '100%',
                             background: '#ffffff',
                             borderRadius: '12px',
-                            border: '1px solid #e2e8f0',
+                            border: '1px solid #e5e5e5',
                             padding: '32px',
                             boxShadow: '0 10px 25px -5px rgba(0,0,0,0.05)',
                             textAlign: 'center'
@@ -51,20 +51,23 @@ export class ErrorBoundary extends React.Component {
                                 height: '56px',
                                 borderRadius: '50%',
                                 background: '#fee2e2',
-                                color: '#ef4444',
+                                color: '#dc2626',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                fontSize: '24px',
                                 margin: '0 auto 16px auto'
                             }}
                         >
-                            ⚠️
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                                <line x1="12" y1="9" x2="12" y2="13" />
+                                <line x1="12" y1="17" x2="12.01" y2="17" />
+                            </svg>
                         </div>
-                        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
+                        <h2 style={{ fontSize: '20px', fontWeight: 600, fontFamily: "'Manrope', 'Inter', sans-serif", color: '#171717', marginBottom: '8px' }}>
                             Something went wrong
                         </h2>
-                        <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.5, marginBottom: '20px' }}>
+                        <p style={{ fontSize: '14px', color: '#737373', lineHeight: 1.5, marginBottom: '20px' }}>
                             An unexpected error occurred while displaying this page.
                         </p>
                         {this.state.error && (
@@ -72,12 +75,12 @@ export class ErrorBoundary extends React.Component {
                                 style={{
                                     textAlign: 'left',
                                     fontSize: '12px',
-                                    background: '#f1f5f9',
+                                    background: '#fafaf9',
                                     padding: '12px',
                                     borderRadius: '6px',
                                     overflowX: 'auto',
                                     marginBottom: '20px',
-                                    color: '#334155'
+                                    color: '#404040'
                                 }}
                             >
                                 {this.state.error.message || String(this.state.error)}
@@ -89,11 +92,11 @@ export class ErrorBoundary extends React.Component {
                                 onClick={() => window.location.reload()}
                                 style={{
                                     padding: '10px 20px',
-                                    background: '#008BDC',
+                                    background: '#171717',
                                     color: '#ffffff',
                                     border: 'none',
-                                    borderRadius: '6px',
-                                    fontWeight: 600,
+                                    borderRadius: '8px',
+                                    fontWeight: 500,
                                     cursor: 'pointer'
                                 }}
                             >
@@ -105,10 +108,10 @@ export class ErrorBoundary extends React.Component {
                                 style={{
                                     padding: '10px 20px',
                                     background: '#ffffff',
-                                    color: '#334155',
-                                    border: '1px solid #cbd5e1',
-                                    borderRadius: '6px',
-                                    fontWeight: 600,
+                                    color: '#171717',
+                                    border: '1px solid #e5e5e5',
+                                    borderRadius: '8px',
+                                    fontWeight: 500,
                                     cursor: 'pointer'
                                 }}
                             >

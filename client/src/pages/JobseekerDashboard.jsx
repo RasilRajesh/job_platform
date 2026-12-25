@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Send, Bookmark, CheckCircle2, AlertCircle, FileText, ArrowRight, UserCheck } from 'lucide-react';
+import { Send, Bookmark, CheckCircle2, FileText, ArrowRight, UserCheck, LayoutDashboard, User, Search } from 'lucide-react';
 import { getJobseekerDashboard, getProfileCompletion } from '../services/api';
 import MetricCard from '../components/dashboard/MetricCard';
+import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import ProgressBar from '../components/ui/ProgressBar';
 import { BentoTileSkeleton } from '../components/ui/Skeleton';
 import StatusBadge from '../components/StatusBadge';
@@ -40,22 +41,32 @@ function JobseekerDashboard() {
     const percent = completion?.percentage || (data?.user?.skills?.length ? 75 : 40);
     const missing = completion?.missingFields || [];
 
+    const sidebarLinks = [
+        { to: '/dashboard/jobseeker', label: 'Overview', icon: LayoutDashboard, end: true },
+        { to: '/jobs', label: 'Find Jobs', icon: Search },
+        { to: '/my-applications', label: 'Applications', icon: FileText },
+        { to: '/saved-jobs', label: 'Saved Jobs', icon: Bookmark },
+        { to: '/profile', label: 'Profile', icon: User }
+    ];
+
     return (
-        <div className="container section">
+        <div className="dash-layout">
+            <DashboardSidebar title="Candidate" links={sidebarLinks} />
+            <div className="dash-main">
             {/* Header Greeting */}
-            <div style={{ marginBottom: 28, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
+            <div className="dash-page-head">
                 <div>
-                    <h1 style={{ fontSize: 28, marginBottom: 4 }}>
+                    <h1>
                         Welcome back, {data?.user?.name || 'Candidate'}
                     </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: 15 }}>
-                        Here is your real-time career pipeline and active application telemetry.
+                    <p>
+                        Track your applications, saved roles and profile strength in one place.
                     </p>
                 </div>
                 <div style={{ display: 'flex', gap: 10 }}>
-                    <Link to="/jobs" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <span>Search Jobs</span>
-                        <ArrowRight size={14} />
+                    <Link to="/jobs" className="btn btn-primary">
+                        <Search size={15} />
+                        <span>Find Jobs</span>
                     </Link>
                 </div>
             </div>
@@ -87,7 +98,7 @@ function JobseekerDashboard() {
                             trendPercent={8}
                             trendDirection="up"
                             icon={FileText}
-                            color="#f59e0b"
+                            color="var(--warning)"
                         />
                         <MetricCard
                             label="Interviews / Shortlisted"
@@ -95,7 +106,7 @@ function JobseekerDashboard() {
                             trendPercent={25}
                             trendDirection="up"
                             icon={UserCheck}
-                            color="#8b5cf6"
+                            color="var(--primary)"
                         />
                         <MetricCard
                             label="Offers & Hires"
@@ -161,7 +172,7 @@ function JobseekerDashboard() {
                             <span>Saved Bookmarks</span>
                         </Link>
                         <Link to="/my-applications" className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start', gap: 8 }}>
-                            <FileText size={15} style={{ color: '#f59e0b' }} />
+                            <FileText size={15} style={{ color: 'var(--warning)' }} />
                             <span>Application Stages</span>
                         </Link>
                     </div>
@@ -239,6 +250,7 @@ function JobseekerDashboard() {
                         </tbody>
                     </table>
                 </div>
+            </div>
             </div>
         </div>
     );

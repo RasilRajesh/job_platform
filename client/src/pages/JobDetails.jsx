@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-    MapPin, Clock, Briefcase, Bookmark, Trash2, Edit3,
-    Users, ArrowLeft, CheckCircle2, Calendar, Award, Gift, Building2, Zap, ArrowUpRight
+    MapPin, Clock, Bookmark, Trash2, Edit3,
+    Users, ArrowLeft, CheckCircle2, Calendar, ArrowRight
 } from 'lucide-react';
 import { checkSavedJob, deleteJob, getJobById, removeSavedJob, saveJob } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Skeleton } from '../components/ui/Skeleton';
-import Avatar from '../components/ui/Avatar';
 import Badge from '../components/ui/Badge';
-import Button from '../components/ui/Button';
 import { ConfirmModal } from '../components/ui/Modal';
 import ErrorMessage from '../components/ErrorMessage';
 import JobCard from '../components/JobCard';
@@ -92,8 +90,8 @@ export default function JobDetails() {
 
     if (loading) {
         return (
-            <div className="container" style={{ maxWidth: '900px', margin: '40px auto', padding: '0 16px' }}>
-                <Skeleton width="100%" height="320px" borderRadius="var(--radius-lg)" />
+            <div className="job-details-page">
+                <Skeleton width="100%" height="360px" borderRadius="var(--radius-lg)" />
             </div>
         );
     }
@@ -112,342 +110,234 @@ export default function JobDetails() {
                      job.location?.toLowerCase().includes('work from home');
 
     return (
-        <div className="container" style={{ maxWidth: '920px', margin: '30px auto', padding: '0 16px' }}>
-            {/* Back Link */}
-            <div style={{ marginBottom: '18px' }}>
-                <Link
-                    to={isInternship ? '/internships' : '/jobs'}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--text-muted)', textDecoration: 'none' }}
-                >
-                    <ArrowLeft size={14} /> Back to all {isInternship ? 'internships' : 'jobs'}
-                </Link>
-            </div>
+        <div className="job-details-page">
+            <Link to={isInternship ? '/internships' : '/jobs'} className="job-details-back">
+                <ArrowLeft size={14} /> Back to all {isInternship ? 'internships' : 'jobs'}
+            </Link>
 
-            {/* Main Listing Card */}
-            <div
-                style={{
-                    background: 'var(--surface)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius-xl)',
-                    padding: '36px',
-                    boxShadow: 'var(--shadow-sm)',
-                    marginBottom: '32px'
-                }}
-            >
-                {/* Header: Logo, Title, Company */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', alignItems: 'flex-start', justifyContent: 'space-between', paddingBottom: '24px', borderBottom: '1px solid var(--border)', marginBottom: '24px' }}>
-                    <div style={{ flex: 1 }}>
-                        <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                                <Badge variant={isInternship ? 'accent' : 'primary'}>
-                                    {isInternship ? 'Internship' : 'Job'}
-                                </Badge>
-                                {isRemote && <Badge variant="success">Work from home</Badge>}
-                                <Badge variant="neutral">{job.category}</Badge>
-                            </div>
+            <div className="job-details-layout">
+                <div>
+                    {/* Main listing card */}
+                    <div className="job-detail-card">
+                        <div className="job-detail-head">
+                            <div className="job-detail-head-top">
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                    <div className="job-detail-badges">
+                                        <Badge variant={isInternship ? 'accent' : 'primary'}>
+                                            {isInternship ? 'Internship' : 'Job'}
+                                        </Badge>
+                                        {isRemote && <Badge variant="success">Work from home</Badge>}
+                                        {job.category && <Badge variant="neutral">{job.category}</Badge>}
+                                    </div>
 
-                            <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text)', marginBottom: '6px', lineHeight: 1.2 }}>
-                                {job.title}
-                            </h1>
+                                    <h1 className="job-detail-title">{job.title}</h1>
 
-                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', fontSize: '14px', color: 'var(--text-muted)' }}>
-                                {job.companyRef ? (
-                                    <Link to={`/companies/${job.companyRef._id}`} style={{ fontWeight: 700, color: 'var(--primary)', textDecoration: 'none' }}>
-                                        {job.company} &rarr;
-                                    </Link>
-                                ) : (
-                                    <span style={{ fontWeight: 700, color: 'var(--text)' }}>{job.company}</span>
-                                )}
-                                <span>•</span>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                    <MapPin size={14} /> {job.location}
-                                </span>
-                                <span>•</span>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                    <Clock size={14} /> {formatTimeAgo(job.createdAt)}
-                                </span>
-                            </div>
-                        </div>
-
-                    {/* Bookmark action */}
-                    {user?.role === 'jobseeker' && (
-                        <button
-                            type="button"
-                            onClick={handleSave}
-                            style={{
-                                background: saved ? 'var(--primary-soft)' : 'transparent',
-                                border: '1px solid var(--border)',
-                                borderRadius: 'var(--radius-sm)',
-                                padding: '8px 14px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                color: saved ? 'var(--primary)' : 'var(--text-muted)',
-                                cursor: 'pointer',
-                                fontWeight: 600,
-                                fontSize: '13px'
-                            }}
-                        >
-                            <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />
-                            <span>{saved ? 'Saved' : 'Save'}</span>
-                        </button>
-                    )}
-                </div>
-
-                {/* Key Metrics Grid */}
-                <div
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                        gap: '16px',
-                        background: 'var(--bg-subtle)',
-                        borderRadius: 'var(--radius-md)',
-                        padding: '18px 20px',
-                        marginBottom: '28px'
-                    }}
-                >
-                    <div>
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                            {isInternship ? 'Stipend' : 'Salary (CTC)'}
-                        </span>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text)', marginTop: '2px' }}>
-                            {formatSalary(job.salary, job.payType)}
-                        </div>
-                    </div>
-
-                    {isInternship && (
-                        <div>
-                            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                                Duration
-                            </span>
-                            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginTop: '2px' }}>
-                                {job.duration || '3 Months'}
-                            </div>
-                        </div>
-                    )}
-
-                    <div>
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                            Start Date
-                        </span>
-                        <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginTop: '2px' }}>
-                            {job.startDate || 'Immediately'}
-                        </div>
-                    </div>
-
-                    <div>
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                            Openings
-                        </span>
-                        <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)', marginTop: '2px' }}>
-                            {job.openings || 1} {job.openings > 1 ? 'positions' : 'position'}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Desired Skills */}
-                <div style={{ marginBottom: '28px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '10px' }}>
-                        Required Skills
-                    </h3>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {(job.skills || []).map((skill) => (
-                            <span
-                                key={skill}
-                                style={{
-                                    fontSize: '13px',
-                                    fontWeight: 500,
-                                    padding: '5px 12px',
-                                    background: 'var(--primary-soft)',
-                                    color: 'var(--primary)',
-                                    borderRadius: 'var(--radius-pill)',
-                                    border: '1px solid var(--primary-border)'
-                                }}
-                            >
-                                {skill}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-
-                {/* About Role / Description */}
-                <div style={{ marginBottom: '28px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '10px' }}>
-                        About the Role
-                    </h3>
-                    <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>
-                        {job.description}
-                    </p>
-                </div>
-
-                {/* Key Responsibilities */}
-                {job.responsibilities && (
-                    <div style={{ marginBottom: '28px' }}>
-                        <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '10px' }}>
-                            Key Responsibilities
-                        </h3>
-                        <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>
-                            {job.responsibilities}
-                        </p>
-                    </div>
-                )}
-
-                {/* Eligibility */}
-                {job.eligibility && (
-                    <div style={{ marginBottom: '28px' }}>
-                        <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '10px' }}>
-                            Who Can Apply (Eligibility)
-                        </h3>
-                        <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'var(--text)', whiteSpace: 'pre-wrap' }}>
-                            {job.eligibility}
-                        </p>
-                    </div>
-                )}
-
-                {/* Perks & Benefits */}
-                {job.perks && job.perks.length > 0 && (
-                    <div style={{ marginBottom: '28px' }}>
-                        <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '12px' }}>
-                            Perks & Benefits
-                        </h3>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                            {job.perks.map((perk) => (
-                                <div
-                                    key={perk}
-                                    style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        fontSize: '13px',
-                                        padding: '6px 14px',
-                                        borderRadius: 'var(--radius-sm)',
-                                        background: 'var(--bg-subtle)',
-                                        border: '1px solid var(--border)',
-                                        fontWeight: 600
-                                    }}
-                                >
-                                    <CheckCircle2 size={14} color="var(--success)" />
-                                    <span>{perk}</span>
+                                    <div className="job-detail-meta">
+                                        {job.companyRef ? (
+                                            <Link to={`/companies/${job.companyRef._id}`}>{job.company}</Link>
+                                        ) : (
+                                            <span style={{ color: 'var(--navy)', fontWeight: 600 }}>{job.company}</span>
+                                        )}
+                                        <span><MapPin size={14} /> {job.location}</span>
+                                        <span><Clock size={14} /> {formatTimeAgo(job.createdAt)}</span>
+                                    </div>
                                 </div>
-                            ))}
+
+                                {user?.role === 'jobseeker' && (
+                                    <button
+                                        type="button"
+                                        onClick={handleSave}
+                                        className={`btn btn-sm ${saved ? 'btn-secondary' : 'btn-ghost'}`}
+                                        style={saved ? { color: 'var(--primary)', borderColor: 'var(--primary-border)', background: 'var(--primary-soft)' } : undefined}
+                                    >
+                                        <Bookmark size={15} fill={saved ? 'currentColor' : 'none'} />
+                                        {saved ? 'Saved' : 'Save'}
+                                    </button>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                )}
 
-                {/* About Company */}
-                {job.companyRef && (
-                    <div style={{ marginBottom: '32px', padding: '20px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-                        <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '8px' }}>
-                            About {job.company}
-                        </h3>
-                        <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '12px' }}>
-                            {job.companyRef.about || job.companyRef.tagline || 'Leading hiring organization.'}
-                        </p>
-                        <Link to={`/companies/${job.companyRef._id}`} style={{ fontSize: '13px', fontWeight: 700, color: 'var(--primary)', textDecoration: 'none' }}>
-                            View company profile & other open roles &rarr;
-                        </Link>
-                    </div>
-                )}
+                        {/* Key facts */}
+                        <div className="job-facts-grid">
+                            <div className="job-fact-box">
+                                <span className="job-fact-label">{isInternship ? 'Stipend' : 'Salary'}</span>
+                                <span className="job-fact-value">{formatSalary(job.salary, job.payType)}</span>
+                            </div>
 
-                {/* Action Bar */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px', paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
-                    <div>
-                        {job.deadline && (
-                            <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                                Application deadline: <strong>{formatDate(job.deadline)}</strong>
-                            </span>
+                            {isInternship && (
+                                <div className="job-fact-box">
+                                    <span className="job-fact-label">Duration</span>
+                                    <span className="job-fact-value">{job.duration || '3 Months'}</span>
+                                </div>
+                            )}
+
+                            <div className="job-fact-box">
+                                <span className="job-fact-label">Work mode</span>
+                                <span className="job-fact-value" style={{ textTransform: 'capitalize' }}>
+                                    {job.workMode || 'On-site'}
+                                </span>
+                            </div>
+
+                            <div className="job-fact-box">
+                                <span className="job-fact-label">Employment type</span>
+                                <span className="job-fact-value" style={{ textTransform: 'capitalize' }}>
+                                    {job.employmentType || (isInternship ? 'Internship' : 'Full-time')}
+                                </span>
+                            </div>
+
+                            <div className="job-fact-box">
+                                <span className="job-fact-label">Start date</span>
+                                <span className="job-fact-value">{job.startDate || 'Immediately'}</span>
+                            </div>
+
+                            <div className="job-fact-box">
+                                <span className="job-fact-label">Openings</span>
+                                <span className="job-fact-value">
+                                    {job.openings || 1} {job.openings > 1 ? 'positions' : 'position'}
+                                </span>
+                            </div>
+
+                            {job.experience && (
+                                <div className="job-fact-box">
+                                    <span className="job-fact-label">Experience</span>
+                                    <span className="job-fact-value">{job.experience}</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {job.skills && job.skills.length > 0 && (
+                            <div className="job-section">
+                                <h3>Required skills</h3>
+                                <div className="job-tag-list">
+                                    {job.skills.map((skill) => (
+                                        <span key={skill} className="job-skill">{skill}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {job.description && (
+                            <div className="job-section">
+                                <h3>About the role</h3>
+                                <p>{job.description}</p>
+                            </div>
+                        )}
+
+                        {job.responsibilities && (
+                            <div className="job-section">
+                                <h3>Key responsibilities</h3>
+                                <p>{job.responsibilities}</p>
+                            </div>
+                        )}
+
+                        {job.eligibility && (
+                            <div className="job-section">
+                                <h3>Who can apply</h3>
+                                <p>{job.eligibility}</p>
+                            </div>
+                        )}
+
+                        {job.perks && job.perks.length > 0 && (
+                            <div className="job-section">
+                                <h3>Perks and benefits</h3>
+                                <div className="job-tag-list">
+                                    {job.perks.map((perk) => (
+                                        <span key={perk} className="job-perk">
+                                            <CheckCircle2 size={14} /> {perk}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {job.companyRef && (
+                            <div className="job-section">
+                                <div className="job-company-box">
+                                    <h3>About {job.company}</h3>
+                                    <p>
+                                        {job.companyRef.about || job.companyRef.tagline || 'Leading hiring organization.'}
+                                    </p>
+                                    <Link to={`/companies/${job.companyRef._id}`}>
+                                        View company profile <ArrowRight size={14} />
+                                    </Link>
+                                </div>
+                            </div>
                         )}
                     </div>
 
-                    <div style={{ display: 'flex', gap: '12px' }}>
+                    {/* Similar listings */}
+                    {similarJobs.length > 0 && (
+                        <section className="similar-section">
+                            <h2>Similar opportunities</h2>
+                            <div className="similar-grid">
+                                {similarJobs.map((simJob) => (
+                                    <JobCard
+                                        key={simJob._id}
+                                        job={simJob}
+                                        showSave={false}
+                                    />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+                </div>
+
+                {/* Sticky action card */}
+                <aside className="job-apply-card">
+                    <h3>{isOwner ? 'Manage this role' : 'Interested in this role?'}</h3>
+                    <p>
+                        {isOwner
+                            ? 'Review candidates and keep this listing up to date.'
+                            : 'Submit your application in a few minutes.'}
+                    </p>
+
+                    <div className="job-apply-actions">
                         {user?.role === 'jobseeker' && (
-                            <Link
-                                to={`/jobs/${job._id}/apply`}
-                                className="btn btn-primary btn-lg"
-                                style={{ textDecoration: 'none', fontWeight: 700, padding: '12px 32px' }}
-                            >
-                                Apply Now
+                            <Link to={`/jobs/${job._id}/apply`} className="btn btn-primary btn-lg">
+                                Apply now <ArrowRight size={16} />
                             </Link>
                         )}
 
                         {!isAuthenticated && (
-                            <Link
-                                to="/login"
-                                className="btn btn-primary btn-lg"
-                                style={{ textDecoration: 'none', fontWeight: 700, padding: '12px 32px' }}
-                            >
-                                Log in to Apply
+                            <Link to="/login" className="btn btn-primary btn-lg">
+                                Log in to apply
                             </Link>
                         )}
 
                         {isOwner && (
-                            <div style={{ display: 'flex', gap: '10px' }}>
-                                <Link to={`/jobs/${job._id}/applicants`} className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                    <Users size={16} />
-                                    <span>View Applicants</span>
+                            <>
+                                <Link to={`/jobs/${job._id}/applicants`} className="btn btn-primary">
+                                    <Users size={16} /> View applicants
                                 </Link>
-                                <Link to={`/edit-job/${job._id}`} className="btn btn-ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                    <Edit3 size={15} />
-                                    <span>Edit</span>
+                                <Link to={`/edit-job/${job._id}`} className="btn btn-ghost">
+                                    <Edit3 size={15} /> Edit listing
                                 </Link>
                                 <button
                                     type="button"
                                     className="btn btn-danger"
                                     onClick={() => setShowDeleteModal(true)}
-                                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                                 >
-                                    <Trash2 size={15} />
-                                    <span>Delete</span>
+                                    <Trash2 size={15} /> Delete listing
                                 </button>
-                            </div>
+                            </>
+                        )}
+
+                        {isAuthenticated && user?.role === 'recruiter' && !isOwner && (
+                            <p style={{ margin: 0 }}>
+                                Only the recruiting team that posted this role can see its applicant pipeline.
+                            </p>
                         )}
                     </div>
-                </div>
+
+                    {job.deadline && (
+                        <div className="job-apply-deadline">
+                            <Calendar size={14} />
+                            <span>Applications close on <strong>{formatDate(job.deadline)}</strong></span>
+                        </div>
+                    )}
+                </aside>
             </div>
 
-            {/* Similar Listings Section */}
-            {similarJobs.length > 0 && (
-                <div style={{ marginTop: '40px' }}>
-                    <h2 style={{ fontSize: '20px', fontWeight: 800, marginBottom: '20px' }}>
-                        Similar Opportunities
-                    </h2>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-                        {similarJobs.map((simJob) => (
-                            <div
-                                key={simJob._id}
-                                style={{
-                                    background: 'var(--surface)',
-                                    border: '1px solid var(--border)',
-                                    borderRadius: 'var(--radius-md)',
-                                    padding: '16px',
-                                    boxShadow: 'var(--shadow-sm)'
-                                }}
-                            >
-                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
-                                    {simJob.type}
-                                </div>
-                                <h3 style={{ fontSize: '15px', fontWeight: 700, margin: '4px 0' }}>
-                                    <Link to={`/jobs/${simJob._id}`} style={{ color: 'var(--text)', textDecoration: 'none' }}>
-                                        {simJob.title}
-                                    </Link>
-                                </h3>
-                                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                                    {simJob.company} • {simJob.location}
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '13px', fontWeight: 700 }}>
-                                        {formatSalary(simJob.salary, simJob.payType)}
-                                    </span>
-                                    <Link to={`/jobs/${simJob._id}`} className="btn btn-ghost btn-sm">
-                                        View
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {/* Delete Modal */}
             <ConfirmModal
                 isOpen={showDeleteModal}
                 onClose={() => setShowDeleteModal(false)}
